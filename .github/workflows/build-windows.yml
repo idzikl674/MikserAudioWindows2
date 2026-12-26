@@ -1,0 +1,31 @@
+
+name: Buduj Mikser Audio (Windows EXE)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v4
+
+      - name: Zainstaluj .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Zbuduj EXE
+        run: dotnet publish MikserAudioWindows/MikserAudioWindows.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
+
+      - name: Udostępnij EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MikserAudioWindows-win-x64
+          path: MikserAudioWindows/bin/Release/net8.0-windows/win-x64/publish/
+          if-no-files-found: error
+          retention-days: 14
